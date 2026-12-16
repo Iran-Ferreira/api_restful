@@ -1,4 +1,4 @@
-import { PostgresDataSource } from "../../../../../db_config";
+import { PostgresDataSource } from "../../../../database/data-source";
 import { UserEntity } from "../../entity/user.entity";
 import { UserRepository } from "../user.repository";
 import { hash } from 'bcryptjs';

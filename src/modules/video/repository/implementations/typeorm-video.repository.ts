@@ -1,4 +1,4 @@
-import { PostgresDataSource } from "../../../../../db_config";
+import { PostgresDataSource } from "../../../../database/data-source";
 import { VideoEntity } from "../../entity/video.entity";
 import { VideoRepository } from "../video.repository";
 
