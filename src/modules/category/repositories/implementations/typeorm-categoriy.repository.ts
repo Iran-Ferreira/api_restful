@@ -1,4 +1,4 @@
-import { PostgresDataSource } from "../../../../../db_config";
+import { PostgresDataSource } from "../../../../database/data-source";
 import { CategoryRepository } from "../category.repository";
 import { CategoryEntity } from "../../entity/category.entity";
 

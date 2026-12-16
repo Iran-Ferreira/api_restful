@@ -1,11 +1,7 @@
-import { PostgresDataSource } from "../../db_config";
+import { PostgresDataSource } from "./data-source";
 
-const main = async() => {
-    console.time('main');
-    await PostgresDataSource.initialize();
-};
-
-main().catch(err => {
-    console.error(err);
-    process.exit(1);
-});
+export async function initializeDatabase(): Promise<void> {
+    if (!PostgresDataSource.isInitialized) {
+        await PostgresDataSource.initialize();
+    }
+}
