@@ -1,63 +1,141 @@
+# API RESTful de vídeos
 
-# CRUD com Node.JS, Express, TypeORM e PostgreSQL
+API REST de cadastro e consulta de usuários, categorias e vídeos. O projeto usa Node.js, TypeScript, Express, TypeORM e PostgreSQL. As senhas de usuários são armazenadas com hash bcrypt e o login emite tokens JWT.
 
-Esse é um projeto que fiz seguindo um tutorial do youtube.
+## Funcionalidades
 
-E também estou fazendo isso como atividade que meu professor passou. Por isso que não compartilharei o arquivo do banco de dados nem o .env que tem o meu JWT_SECRET - O servidor do banco de dados foi o professor que comprou e no arquivo tem informações de como entrar nele. 
-Mas para criar um conexão usando typeorm é bem fácil, veja a parte de documentação. 
-## Referência
+- CRUD de usuários, categorias e vídeos.
+- Login de usuários com JWT.
+- Relacionamento entre vídeos e categorias.
+- Migrations TypeORM para criar as tabelas.
 
- - [CRUD com Node.JS, Express, TypeORM e PostgreSQL](https://youtu.be/9AO2hZJsHrs?si=tIkT9fCkbOgzOOp7)
+## Tecnologias
 
- - [ Front-End ](https://github.com/Iran-Ferreira/frontend.git) 
+- Node.js 24.11 ou superior (recomendado: Node 24 LTS).
+- npm.
+- TypeScript.
+- Express 4.
+- TypeORM 1.
+- PostgreSQL 16 em Docker para desenvolvimento local.
 
-## Funcionalidades e Melhorias
+## Pré-requisitos
 
-- CRUD de Filmes e categorias e usuários
-- 1 - Criar uma API capaz de realizar autenticação de usuários com JWT e um CRUD de dados (gravando no banco de dados) - Feito.
-- 2 - Criar um Front-end capaz de interagir com essa API, permitindo fazer login, logout, inserção de dados, listagem de dados, atualização de dados e remoção. Em andamento.
-- Terminei o tutorial e estou estudando para colocar os itens 1 e 2 em funcionamento.
+- Node.js e npm instalados.
+- Docker Engine e Docker Compose plugin instalados.
 
+Confirme as versões:
 
-
-# Documentação
-## Começando o projeto 
-Começando o projeto com **yarn init -y**
-
-- yarn add express 
-
-- yarn add typescript ts-node-dev @types/express -D
-
-Para iniciar o typescript →  yarn tsc --init
-
-OBS: Colocar o “target” do arquivo tsconfig.json na versão mais atualizada.
-
-Depois criar um scripts dev  no packge.json para rodar a aplicação. Para rodar a aplicação é só dar um yarn dev ou npm run dev.
-
-## [Typeorm](https://typeorm.io/)
-
-- yarn dev typeorm reflect-metadata pg
-
-typeorm é a biblioteca/orm que usaremos para utilizar o banco de dados.
-
-sobre o **reflect-metadata** → Com o pacote reflect-metadata você pode fazer reflexão em tempo de execução sobre tipos. Como TypeORM funciona principalmente com decoradores (como @Entity ou @Column), este pacote é usado para analisar esses decoradores e usá-los para construir consultas SQL.
-
-E **pg** é o bando de dados que usei que seria o postgreSQL.
-
-Para criar uma nova DataSource instância você deve inicializar seu construtor chamando new DataSource e atribuindo a uma variável global que você usará em seu aplicativo:
-
+```bash
+node --version
+npm --version
+docker compose version
 ```
-import { DataSource } from "typeorm"
 
-const PostgresDataSource = new DataSource({
-    type: "postgres",
-    host: "localhost",
-    port: 5432,
-    username: "test",
-    password: "test",
-    database: "test",
-    entities: [
-        // ....
-    ],
-})
+O arquivo `.tool-versions` registra a versão Node usada no desenvolvimento. O projeto exige Node `>=24.11.0`.
+
+## Instalação e configuração local
+
+Na raiz do repositório, instale as dependências:
+
+```bash
+npm install
 ```
+
+Crie o arquivo local de ambiente a partir do exemplo:
+
+```bash
+cp .env.example .env
+```
+
+Gere um segredo exclusivo para `JWT_SECRET`:
+
+```bash
+openssl rand -hex 32
+```
+
+Copie o valor gerado para `JWT_SECRET` em `.env`. Não compartilhe nem versione esse arquivo. O `.gitignore` já exclui `.env` do Git.
+
+As variáveis do `.env` são:
+
+| Variável | Descrição | Valor local sugerido |
+|---|---|---|
+| `PORT` | Porta HTTP da API | `3000` |
+| `JWT_SECRET` | Segredo usado para assinar e verificar tokens | Gere com `openssl rand -hex 32` |
+| `DB_HOST` | Host PostgreSQL acessado pela aplicação local | `localhost` |
+| `DB_PORT` | Porta publicada do PostgreSQL | `5432` |
+| `DB_USERNAME` | Usuário do banco local | `api_restful` |
+| `DB_PASSWORD` | Senha local do PostgreSQL; use apenas para desenvolvimento | Escolha uma senha local |
+| `DB_DATABASE` | Nome do banco local | `api_restful` |
+
+O `.env.example` contém valores demonstrativos, não credenciais de produção. Substitua o segredo JWT antes de iniciar a API.
+
+## Banco de dados local
+
+Inicie o PostgreSQL pelo Docker Compose:
+
+```bash
+docker compose up -d
+```
+
+Confira se o serviço ficou saudável:
+
+```bash
+docker compose ps
+```
+
+O Compose usa a imagem PostgreSQL 16, lê usuário, senha, database e porta do `.env`, e mantém os dados em um volume nomeado `postgres_data`. A aplicação conecta ao endereço definido por `DB_HOST` e `DB_PORT`.
+
+Se a porta `5432` já estiver ocupada, altere `DB_PORT` em `.env`. Essa porta é publicada no host; dentro do container o PostgreSQL continua usando a porta `5432`.
+
+## Migrations
+
+O projeto já possui migrations para criar as tabelas `categories`, `videos` e `users`. A migration de vídeos cria a chave estrangeira `category_id` para `categories.id`. O TypeORM está configurado com `synchronize: false`; o schema é controlado pelas migrations para evitar alterações automáticas no banco.
+
+Com o PostgreSQL saudável, aplique as migrations:
+
+```bash
+npm run migration:run
+```
+
+Confira o estado das migrations:
+
+```bash
+npm run migration:show
+```
+
+Para reverter somente a última migration:
+
+```bash
+npm run migration:revert
+```
+
+## Executar a API
+
+```bash
+npm run dev
+```
+
+A API fica disponível em `http://localhost:3000` por padrão. Para usar outra porta HTTP, altere `PORT` no `.env`.
+
+## Estrutura principal
+
+```text
+src/
+  database/
+    data-source.ts
+    migrations/
+  modules/
+    category/
+    user/
+    video/
+  routes/
+  server.ts
+```
+
+Cada módulo contém entidades, repositórios, serviços e controladores. As rotas são agrupadas em `src/routes` e registradas pelo servidor.
+
+## Referências
+
+- [TypeORM](https://typeorm.io/)
+- [Tutorial de referência](https://youtu.be/9AO2hZJsHrs?si=tIkT9fCkbOgzOOp7)
+- [Frontend relacionado](https://github.com/Iran-Ferreira/frontend)
