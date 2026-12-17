@@ -121,18 +121,56 @@ A API fica disponível em `http://localhost:3000` por padrão. Para usar outra p
 
 ```text
 src/
+  app.ts
+  server.ts
   database/
     data-source.ts
     migrations/
-  modules/
-    category/
-    user/
-    video/
+  features/
+    categories/
+      category.entity.ts
+      category.repository.ts
+      typeorm-category.repository.ts
+      category.service.ts
+      category.controller.ts
+      category.routes.ts
+    users/
+      user.entity.ts
+      user.repository.ts
+      typeorm-user.repository.ts
+      user.service.ts
+      user.controller.ts
+      user.routes.ts
+      jwt.service.ts
+    videos/
+      video.entity.ts
+      video.repository.ts
+      typeorm-video.repository.ts
+      video.service.ts
+      video.controller.ts
+      video.routes.ts
   routes/
-  server.ts
+    index.ts
 ```
 
-Cada módulo contém entidades, repositórios, serviços e controladores. As rotas são agrupadas em `src/routes` e registradas pelo servidor.
+### Organização e responsabilidades
+
+- `src/features/` agrupa o código por funcionalidade. Cada feature contém:
+  - `*.entity.ts`: entidade TypeORM e mapeamento da tabela.
+  - `*.repository.ts`: contrato de persistência usado pelo serviço.
+  - `typeorm-*.repository.ts`: implementação do contrato com TypeORM.
+  - `*.service.ts`: operações da aplicação; regras como hash de senha e validação das credenciais ficam em `users/user.service.ts`.
+  - `*.controller.ts`: converte requisições HTTP em chamadas aos serviços e respostas.
+  - `*.routes.ts`: registra endpoints e conecta controller, serviço e repositório.
+- `src/features/users/jwt.service.ts` concentra a criação e verificação de tokens.
+- `src/database/` contém o DataSource e as migrations; as features não configuram conexão por conta própria.
+- `src/routes/index.ts` agrega as rotas das features.
+- `src/app.ts` configura Express e middleware.
+- `src/server.ts` valida configurações, conecta ao banco e inicia o servidor.
+
+Esta é uma organização por funcionalidade com separação leve entre HTTP, aplicação e persistência. As entidades atuais são modelos TypeORM, não um domínio independente do ORM; não há uma camada de domínio separada porque as regras existentes ainda não justificam essa complexidade.
+
+Ainda não há testes automatizados nem diretório de testes no projeto.
 
 ## Referências
 
