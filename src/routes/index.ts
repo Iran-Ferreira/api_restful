@@ -1,7 +1,7 @@
 import { Router } from "express"
-import UserRoutes from "./user.routes"
-import CategoryRoutes from "./category.routes"
-import VideoRoutes from "./video.routes"
+import UserRoutes from "../features/users/user.routes";
+import CategoryRoutes from "../features/categories/category.routes";
+import VideoRoutes from "../features/videos/video.routes";
 
 const routes = Router()
 

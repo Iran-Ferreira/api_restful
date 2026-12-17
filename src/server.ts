@@ -1,17 +1,6 @@
-import "reflect-metadata"
-import express from "express"
-import cors from "cors"
-import routes from './routes';
+import "reflect-metadata";
+import app from "./app";
 import { initializeDatabase } from "./database";
-
-const app = express()
-
-app.use(cors())
-//origin: ["http://localhost:5000"]
-
-app.use(express.json())
-
-app.use(routes)
 
 async function startServer(): Promise<void> {
     if (!process.env.JWT_SECRET?.trim()) {

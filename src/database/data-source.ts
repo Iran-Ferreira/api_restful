@@ -1,9 +1,9 @@
 import "reflect-metadata";
 import "dotenv/config";
 import { DataSource } from "typeorm";
-import { CategoryEntity } from "../modules/category/entity/category.entity";
-import { UserEntity } from "../modules/user/entity/user.entity";
-import { VideoEntity } from "../modules/video/entity/video.entity";
+import { CategoryEntity } from "../features/categories/category.entity";
+import { UserEntity } from "../features/users/user.entity";
+import { VideoEntity } from "../features/videos/video.entity";
 import { CreateCategories1698863326807 } from "./migrations/1698863326807-CreateCategories";
 import { CreateVideos1698963948649 } from "./migrations/1698963948649-CreateVideos";
 import { CreateUsers1699361332321 } from "./migrations/1699361332321-CreateUsers";
